@@ -1,22 +1,23 @@
-from pydantic import BaseModel
-from pydantic.networks import EmailStr
+"""Pydantic request and response schemas."""
 
-"""
-Pydantic schemas for request and response validation.
-These schemas define the structure of data sent to and from the API.
-"""
+from pydantic import BaseModel, EmailStr
 
-class RegisterIn(BaseModel):
-    """User registration input schema"""
-    email: EmailStr     # Email validation
-    password: str       # Password field
+class UserCreate(BaseModel):
+    """Payload for registering a new user."""
+    email: EmailStr
+    password: str
 
-class LoginIn(BaseModel):
-    """User login input schema"""
-    email: EmailStr     # Email for login
-    password: str       # Password for authentication
+class UserLogin(BaseModel):
+    """Payload for user login."""
+    email: EmailStr
+    password: str
 
-class TokenOut(BaseModel):
-    """Token response schema"""
-    access_token: str   # JWT token
-    token_type: str = "bearer"  # OAuth2 token type
+class UserResponse(BaseModel):
+    """Serialized user model returned by API endpoints."""
+    id: int
+    email: EmailStr
+    role: str
+    verified: bool
+
+    class Config:
+        orm_mode = True

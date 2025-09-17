@@ -1,33 +1,40 @@
+"""Database setup and session utilities.
+
+Initializes SQLAlchemy engine, declarative base, and session factory.
+Reads configuration from environment variables (loaded via dotenv).
+Provides `get_db` generator for FastAPI dependency injection.
 """
-Database configuration module.
-This module sets up the database connection, session management, and defines constants
-used throughout the application for authentication.
-"""
+
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+import os
 
-# Database connection string - using SQLite for simplicity
-DATABASE_URL = "sqlite:///./test.db"
-# Secret key used for JWT token encryption - should be more secure in production
-SECRET_KEY = "lol10020"  
-# Algorithm used for JWT token generation
-ALGORITHM = "HS256"
+from dotenv import load_dotenv
 
-# Create SQLAlchemy engine with SQLite-specific parameters
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
-# Create session factory bound to our engine
-SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
-# Base class for all models
+# Load .env file
+load_dotenv()
+
+# Get values from environment
+DB_USER = os.getenv("DATABASE_USER")
+DB_PASS = os.getenv("DATABASE_PASSWORD")
+DB_HOST = os.getenv("DATABASE_HOST", "localhost")
+DB_PORT = os.getenv("DATABASE_PORT", "3306")
+DB_NAME = os.getenv("DATABASE_NAME")
+
+DATABASE_URL = f"mysql+mysqlconnector://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+
+# Create engine
+engine = create_engine(DATABASE_URL, echo=True)
+
+# Base class for ORM models
 Base = declarative_base()
 
+# Session maker
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 def get_db():
-    """
-    Database session dependency.
-    Creates a new database session for each request and closes it when the request is done.
-    
-    Yields:
-        Session: SQLAlchemy database session
-    """
+    """Yield a database session and ensure it closes after use."""
     db = SessionLocal()
     try:
         yield db

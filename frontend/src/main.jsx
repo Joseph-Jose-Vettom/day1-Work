@@ -1,3 +1,7 @@
+/**
+ * Client entrypoint.
+ * Mounts the React application into the DOM with React StrictMode enabled.
+ */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
